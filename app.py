@@ -1,23 +1,15 @@
 import os
 import streamlit as st
-import gc
-from tornado.web import RequestHandler, Application
-from tornado.routing import Rule, PathMatches
+import pathlib
 
-class GoogleVerifyHandler(RequestHandler):
-    def get(self):
-        self.set_header("Content-Type", "text/html")
-        self.write("google-site-verification: googleaa5ccf4c6f5bdc08.html")
+# Inject Google Search Console verification tag into Streamlit's index.html
+index_path = pathlib.Path(st.__file__).parent / "static" / "index.html"
+html_content = index_path.read_text(encoding="utf-8")
+meta_tag = '<meta name="google-site-verification" content="s9pSgoFboIWTaKQGVy_KOk6cRDNWSY-b00jbPefXPAE" />'
+if meta_tag not in html_content:
+    html_content = html_content.replace("<head>", f"<head>\n    {meta_tag}", 1)
+    index_path.write_text(html_content, encoding="utf-8")
 
-try:
-    for obj in gc.get_objects():
-        if isinstance(obj, Application):
-            obj.wildcard_router.rules.insert(
-                0, Rule(PathMatches(r"/googleaa5ccf4c6f5bdc08\.html"), GoogleVerifyHandler)
-            )
-            break
-except Exception:
-    pass
 
 
 from dotenv import load_dotenv
