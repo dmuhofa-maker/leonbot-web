@@ -238,13 +238,12 @@ if user_prompt:
                 except Exception as e:
                     st.error(f"Image reading error: {e}")
 
-        # Feature C: Normal Chat + Optional Live Web Search + Study Tutor
+               # Feature C: Normal Chat + Optional Live Web Search + Study Tutor
         else:
             with st.spinner("Thinking..."):
                 try:
                     clean_history = [{"role": m["role"], "content": m["content"]} for m in st.session_state.messages]
 
-                    if use_web_search and not quiz_clicked:
                     if use_web_search and not quiz_clicked:
                         web_context = search_web(user_prompt)
                         if web_context:
